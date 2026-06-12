@@ -58,6 +58,79 @@ document.addEventListener('DOMContentLoaded', () => {
     updateClock();
     setInterval(updateClock, 1000);
 
+    // ── Notifications ────────────────────────────────────────────────
+    const notifBtn   = document.getElementById('notif-btn');
+    const notifPanel = document.getElementById('notif-panel');
+    const notifDot   = document.getElementById('notif-dot');
+    const notifClearBtn  = document.getElementById('notif-clear-btn');
+    const notifList  = document.getElementById('notif-list');
+
+    let notifOpen = false;
+
+    function toggleNotifPanel() {
+        notifOpen = !notifOpen;
+        notifPanel.classList.toggle('open', notifOpen);
+    }
+
+    notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleNotifPanel();
+    });
+
+    // Close when clicking outside
+    document.addEventListener('click', (e) => {
+        if (notifOpen && !notifPanel.contains(e.target) && e.target !== notifBtn) {
+            notifOpen = false;
+            notifPanel.classList.remove('open');
+        }
+    });
+
+    // Mark individual item as read on click
+    notifList.querySelectorAll('.notif-item').forEach(item => {
+        item.addEventListener('click', () => {
+            item.classList.remove('unread');
+            updateNotifDot();
+        });
+    });
+
+    // Mark all read
+    notifClearBtn.addEventListener('click', () => {
+        notifList.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+        updateNotifDot();
+    });
+
+    // "View all alerts" scrolls to history tab
+    document.getElementById('notif-view-all').addEventListener('click', () => {
+        switchTab('history');
+        notifOpen = false;
+        notifPanel.classList.remove('open');
+    });
+
+    function updateNotifDot() {
+        const hasUnread = notifList.querySelectorAll('.notif-item.unread').length > 0;
+        notifDot.classList.toggle('hidden', !hasUnread);
+    }
+
+    // Add a new notification dynamically when a prediction is made
+    function addPredictionNotif(resultText, isHighRisk) {
+        const item = document.createElement('div');
+        item.className = 'notif-item unread';
+        item.innerHTML = `
+            <div class="notif-item-icon" style="background:${isHighRisk ? 'rgba(244,63,94,0.12)' : 'rgba(16,185,129,0.12)'};color:${isHighRisk ? 'var(--rose)' : 'var(--teal)'}">
+                <i class="ri-stethoscope-line"></i>
+            </div>
+            <div class="notif-item-body">
+                <p class="notif-item-title">New Prediction Result</p>
+                <p class="notif-item-desc">${resultText}</p>
+                <span class="notif-item-time">Just now</span>
+            </div>`;
+        item.addEventListener('click', () => { item.classList.remove('unread'); updateNotifDot(); });
+        notifList.prepend(item);
+        notifDot.classList.remove('hidden');
+    }
+    // Expose globally so prediction handler can call it
+    window.addPredictionNotif = addPredictionNotif;
+
     // ── Sidebar Toggle ──────────────────────────────────────────────
     const sidebarOverlay = document.getElementById('sidebar-overlay');
     let sidebarOpen = window.innerWidth > 900;
@@ -283,6 +356,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Add to history table
         addHistoryRow(inputs, data);
+
+        // Push notification to bell panel
+        const notifMsg = isHigh
+            ? `Analysis complete: High Risk (${data.confidence} confidence). Please consult a doctor.`
+            : `Analysis complete: Low Risk (${data.confidence} confidence). Keep up the healthy habits!`;
+        window.addPredictionNotif(notifMsg, isHigh);
     }
 
     function displayError(msg) {

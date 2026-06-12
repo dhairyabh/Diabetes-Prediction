@@ -99,10 +99,57 @@
                 <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
                     <i class="ri-moon-fill" id="theme-icon"></i>
                 </button>
-                <button class="icon-btn" aria-label="Notifications">
-                    <i class="ri-notification-3-line"></i>
-                    <span class="notif-dot"></span>
-                </button>
+                <div class="notif-wrapper" id="notif-wrapper">
+                    <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+                        <i class="ri-notification-3-line" id="notif-icon"></i>
+                        <span class="notif-dot" id="notif-dot"></span>
+                    </button>
+
+                    <!-- Notification Dropdown -->
+                    <div class="notif-panel" id="notif-panel">
+                        <div class="notif-panel-header">
+                            <span><i class="ri-notification-3-fill"></i> Notifications</span>
+                            <button class="notif-clear-btn" id="notif-clear-btn">Mark all read</button>
+                        </div>
+                        <div class="notif-list" id="notif-list">
+                            <div class="notif-item unread" data-id="1">
+                                <div class="notif-item-icon" style="background:rgba(244,63,94,0.12);color:var(--rose)"><i class="ri-heart-pulse-line"></i></div>
+                                <div class="notif-item-body">
+                                    <p class="notif-item-title">High Risk Alert</p>
+                                    <p class="notif-item-desc">Your latest analysis indicates a high diabetes risk. Consider consulting a doctor.</p>
+                                    <span class="notif-item-time">Just now</span>
+                                </div>
+                            </div>
+                            <div class="notif-item unread" data-id="2">
+                                <div class="notif-item-icon" style="background:rgba(245,158,11,0.12);color:var(--yellow)"><i class="ri-drop-line"></i></div>
+                                <div class="notif-item-body">
+                                    <p class="notif-item-title">Glucose Reminder</p>
+                                    <p class="notif-item-desc">Track your fasting glucose level today for a more accurate analysis.</p>
+                                    <span class="notif-item-time">2 hrs ago</span>
+                                </div>
+                            </div>
+                            <div class="notif-item" data-id="3">
+                                <div class="notif-item-icon" style="background:rgba(16,185,129,0.12);color:var(--teal)"><i class="ri-run-line"></i></div>
+                                <div class="notif-item-body">
+                                    <p class="notif-item-title">Health Tip</p>
+                                    <p class="notif-item-desc">30 minutes of moderate exercise daily can reduce diabetes risk by up to 58%.</p>
+                                    <span class="notif-item-time">Yesterday</span>
+                                </div>
+                            </div>
+                            <div class="notif-item" data-id="4">
+                                <div class="notif-item-icon" style="background:rgba(59,130,246,0.12);color:var(--blue)"><i class="ri-robot-2-line"></i></div>
+                                <div class="notif-item-body">
+                                    <p class="notif-item-title">AI Assistant Ready</p>
+                                    <p class="notif-item-desc">Ask the DiaPredict Assistant to explain your results in plain language.</p>
+                                    <span class="notif-item-time">2 days ago</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="notif-panel-footer">
+                            <button class="notif-footer-btn" id="notif-view-all">View all alerts</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </header>
 
