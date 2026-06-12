@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiaPredict AI — Diabetes Risk Dashboard</title>
+    <meta name="description" content="AI-powered diabetes risk assessment dashboard. Enter your medical parameters to get an instant, intelligent diabetes risk prediction.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon"><i class="ri-heart-pulse-fill"></i></div>
+                <div class="logo-text">
+                    <span class="logo-title">DiaPredict</span>
+                    <span class="logo-sub">AI Health Suite</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <a href="#" class="nav-item active" data-tab="dashboard">
+                <i class="ri-dashboard-3-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="analyze">
+                <i class="ri-microscope-line"></i>
+                <span>Analyze</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="history">
+                <i class="ri-history-line"></i>
+                <span>History</span>
+                <span class="badge">3</span>
+            </a>
+
+            <div class="nav-section-label">Info</div>
+            <a href="#" class="nav-item" data-tab="about">
+                <i class="ri-information-line"></i>
+                <span>About</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar"><i class="ri-user-3-fill"></i></div>
+                <div class="user-info">
+                    <span class="user-name">Health User</span>
+                    <span class="user-status"><i class="ri-checkbox-circle-fill"></i> Active</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+                    <i class="ri-menu-line"></i>
+                </button>
+                <div class="page-title">
+                    <h2 id="page-heading">Dashboard</h2>
+                    <p class="page-breadcrumb"><span>Home</span> / <span id="page-breadcrumb-active">Overview</span></p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-time" id="topbar-time"></div>
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+                    <i class="ri-moon-fill" id="theme-icon"></i>
+                </button>
+                <button class="icon-btn" aria-label="Notifications">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="notif-dot"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Page Content Panels -->
+        <main class="content-area">
+
+            <!-- ===== DASHBOARD TAB ===== -->
+            <section class="tab-panel active" id="tab-dashboard">
+                <!-- Stat Cards Row -->
+                <div class="stats-grid">
+                    <div class="stat-card" style="--card-accent: var(--blue)">
+                        <div class="stat-icon-wrap"><i class="ri-heart-pulse-line"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Avg Glucose</span>
+                            <span class="stat-value counter" data-target="118">0</span>
+                            <span class="stat-unit">mg/dL</span>
+                        </div>
+                        <div class="stat-trend up"><i class="ri-arrow-up-s-line"></i> 4.2%</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent: var(--violet)">
+                        <div class="stat-icon-wrap"><i class="ri-body-scan-line"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Avg BMI</span>
+                            <span class="stat-value counter" data-target="27">0</span>
+                            <span class="stat-unit">kg/m²</span>
+                        </div>
+                        <div class="stat-trend down"><i class="ri-arrow-down-s-line"></i> 1.1%</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent: var(--teal)">
+                        <div class="stat-icon-wrap"><i class="ri-user-heart-line"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Analyses Done</span>
+                            <span class="stat-value counter" data-target="3">0</span>
+                            <span class="stat-unit">total</span>
+                        </div>
+                        <div class="stat-trend neutral"><i class="ri-subtract-line"></i> New</div>
+                    </div>
+                    <div class="stat-card" style="--card-accent: var(--rose)">
+                        <div class="stat-icon-wrap"><i class="ri-shield-check-line"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Risk Score</span>
+                            <span class="stat-value">—</span>
+                            <span class="stat-unit">Pending</span>
+                        </div>
+                        <div class="stat-trend neutral"><i class="ri-subtract-line"></i> Run analysis</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Health Meter Widget -->
+                    <div class="card card-meter">
+                        <div class="card-header">
+                            <h3><i class="ri-radar-line"></i> Health Gauge</h3>
+                            <span class="card-tag">Live</span>
+                        </div>
+                        <div class="gauge-wrapper">
+                            <svg viewBox="0 0 200 120" class="gauge-svg" id="gauge-svg">
+                                <!-- Background arc -->
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--border)" stroke-width="14" stroke-linecap="round"/>
+                                <!-- Colored arc -->
+                                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" 
+                                      stroke-dasharray="251.2" stroke-dashoffset="251.2" id="gauge-arc" class="gauge-arc"/>
+                                <defs>
+                                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="var(--teal)"/>
+                                        <stop offset="50%" stop-color="var(--yellow)"/>
+                                        <stop offset="100%" stop-color="var(--rose)"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- Needle -->
+                                <line x1="100" y1="100" x2="100" y2="30" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" id="gauge-needle" style="transform-origin:100px 100px"/>
+                                <circle cx="100" cy="100" r="6" fill="var(--text-primary)"/>
+                            </svg>
+                            <div class="gauge-labels">
+                                <span>Low</span><span>Medium</span><span>High</span>
+                            </div>
+                            <div class="gauge-value" id="gauge-value">—</div>
+                            <p class="gauge-hint">Run an analysis to see your risk level</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Tips Widget -->
+                    <div class="card card-tips">
+                        <div class="card-header">
+                            <h3><i class="ri-lightbulb-flash-line"></i> Health Tips</h3>
+                        </div>
+                        <ul class="tip-list">
+                            <li class="tip-item">
+                                <div class="tip-icon" style="background: rgba(59,130,246,0.15); color:var(--blue)"><i class="ri-run-line"></i></div>
+                                <div><strong>Stay Active</strong><p>30 min of moderate exercise daily reduces diabetes risk by up to 30%.</p></div>
+                            </li>
+                            <li class="tip-item">
+                                <div class="tip-icon" style="background: rgba(16,185,129,0.15); color:var(--teal)"><i class="ri-leaf-line"></i></div>
+                                <div><strong>Healthy Diet</strong><p>Reduce refined carbs and sugars. Prioritize whole grains and vegetables.</p></div>
+                            </li>
+                            <li class="tip-item">
+                                <div class="tip-icon" style="background: rgba(139,92,246,0.15); color:var(--violet)"><i class="ri-zzz-line"></i></div>
+                                <div><strong>Quality Sleep</strong><p>7–9 hours of sleep helps regulate blood sugar and insulin sensitivity.</p></div>
+                            </li>
+                            <li class="tip-item">
+                                <div class="tip-icon" style="background: rgba(245,158,11,0.15); color:var(--yellow)"><i class="ri-water-flash-line"></i></div>
+                                <div><strong>Stay Hydrated</strong><p>Drinking enough water helps the kidneys flush out excess blood sugar.</p></div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Parameter Reference Card -->
+                    <div class="card card-reference">
+                        <div class="card-header">
+                            <h3><i class="ri-bar-chart-grouped-line"></i> Normal Ranges</h3>
+                        </div>
+                        <div class="reference-bars">
+                            <div class="ref-row">
+                                <span class="ref-label">Glucose</span>
+                                <div class="ref-track"><div class="ref-fill" style="width:60%; background:var(--teal)"></div></div>
+                                <span class="ref-range">70–99 mg/dL</span>
+                            </div>
+                            <div class="ref-row">
+                                <span class="ref-label">Blood Pressure</span>
+                                <div class="ref-track"><div class="ref-fill" style="width:55%; background:var(--blue)"></div></div>
+                                <span class="ref-range">&lt;120 mm Hg</span>
+                            </div>
+                            <div class="ref-row">
+                                <span class="ref-label">BMI</span>
+                                <div class="ref-track"><div class="ref-fill" style="width:45%; background:var(--violet)"></div></div>
+                                <span class="ref-range">18.5–24.9</span>
+                            </div>
+                            <div class="ref-row">
+                                <span class="ref-label">Insulin</span>
+                                <div class="ref-track"><div class="ref-fill" style="width:38%; background:var(--yellow)"></div></div>
+                                <span class="ref-range">2–25 IU/mL</span>
+                            </div>
+                            <div class="ref-row">
+                                <span class="ref-label">Skin Thickness</span>
+                                <div class="ref-track"><div class="ref-fill" style="width:30%; background:var(--rose)"></div></div>
+                                <span class="ref-range">10–40 mm</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ANALYZE TAB ===== -->
+            <section class="tab-panel" id="tab-analyze">
+                <div class="analyze-layout">
+                    <!-- Form Card -->
+                    <div class="card card-form">
+                        <div class="card-header">
+                            <h3><i class="ri-flask-line"></i> Patient Parameters</h3>
+                            <span class="card-tag">8 Inputs</span>
+                        </div>
+
+                        <form id="prediction-form">
+                            <div class="form-grid">
+                                <div class="input-group">
+                                    <label for="pregnancies">Pregnancies</label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-user-add-line input-icon"></i>
+                                        <input type="number" id="pregnancies" name="pregnancies" required min="0" max="20" placeholder="e.g. 2">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="glucose">Glucose Level <span class="unit-tag">mg/dL</span></label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-drop-line input-icon"></i>
+                                        <input type="number" id="glucose" name="glucose" required min="0" placeholder="e.g. 120">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="blood_pressure">Blood Pressure <span class="unit-tag">mm Hg</span></label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-heart-pulse-line input-icon"></i>
+                                        <input type="number" id="blood_pressure" name="blood_pressure" required min="0" placeholder="e.g. 70">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="skin_thickness">Skin Thickness <span class="unit-tag">mm</span></label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-user-smile-line input-icon"></i>
+                                        <input type="number" id="skin_thickness" name="skin_thickness" required min="0" placeholder="e.g. 20">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="insulin">Insulin Level <span class="unit-tag">IU/mL</span></label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-medicine-bottle-line input-icon"></i>
+                                        <input type="number" id="insulin" name="insulin" required min="0" placeholder="e.g. 85">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="bmi">BMI <span class="unit-tag">kg/m²</span></label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-body-scan-line input-icon"></i>
+                                        <input type="number" id="bmi" name="bmi" required min="0" step="0.1" placeholder="e.g. 25.5">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="dpf">Diabetes Pedigree Function</label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-git-branch-line input-icon"></i>
+                                        <input type="number" id="dpf" name="dpf" required min="0" step="0.001" placeholder="e.g. 0.627">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="age">Age <span class="unit-tag">years</span></label>
+                                    <div class="input-wrapper">
+                                        <i class="ri-calendar-line input-icon"></i>
+                                        <input type="number" id="age" name="age" required min="1" max="120" placeholder="e.g. 35">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="reset" class="btn-secondary">
+                                    <i class="ri-refresh-line"></i> Clear
+                                </button>
+                                <button type="submit" id="submit-btn" class="btn-primary">
+                                    <i class="ri-cpu-line"></i>
+                                    <span id="submit-text">Run Analysis</span>
+                                    <div class="btn-ripple"></div>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Result Card -->
+                    <div class="card card-result" id="result-panel">
+                        <div class="result-idle" id="result-idle">
+                            <div class="idle-icon-wrap">
+                                <div class="idle-ring ring-1"></div>
+                                <div class="idle-ring ring-2"></div>
+                                <div class="idle-ring ring-3"></div>
+                                <i class="ri-cpu-line idle-icon"></i>
+                            </div>
+                            <h4>Ready to Analyze</h4>
+                            <p>Fill in the patient parameters and click <strong>Run Analysis</strong> to generate your AI-powered risk assessment.</p>
+                        </div>
+
+                        <div class="result-output hidden" id="result-output">
+                            <div class="result-header">
+                                <div class="result-badge" id="result-badge">
+                                    <i id="result-icon" class="ri-heart-pulse-fill"></i>
+                                </div>
+                                <div>
+                                    <h3 id="result-title">Analyzing...</h3>
+                                    <p id="result-subtitle" class="result-subtitle"></p>
+                                </div>
+                            </div>
+                            <p id="result-message" class="result-message"></p>
+
+                            <div class="confidence-section">
+                                <div class="confidence-label">
+                                    <span>AI Confidence Score</span>
+                                    <span id="confidence-value" class="confidence-pct">—</span>
+                                </div>
+                                <div class="confidence-track">
+                                    <div id="confidence-fill" class="confidence-fill"></div>
+                                </div>
+                            </div>
+
+                            <div class="result-params" id="result-params"></div>
+
+                            <button id="reset-btn" class="btn-outline">
+                                <i class="ri-refresh-line"></i> New Analysis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== HISTORY TAB ===== -->
+            <section class="tab-panel" id="tab-history">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="ri-history-line"></i> Analysis History</h3>
+                        <span class="card-tag">3 Records</span>
+                    </div>
+                    <div class="history-table-wrapper">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Glucose</th>
+                                    <th>BMI</th>
+                                    <th>Age</th>
+                                    <th>Result</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body">
+                                <tr>
+                                    <td>1</td>
+                                    <td>Jun 01, 2026</td>
+                                    <td>110 mg/dL</td>
+                                    <td>23.4</td>
+                                    <td>28</td>
+                                    <td><span class="pill pill-success">Low Risk</span></td>
+                                    <td>82%</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Jun 05, 2026</td>
+                                    <td>148 mg/dL</td>
+                                    <td>30.1</td>
+                                    <td>45</td>
+                                    <td><span class="pill pill-danger">High Risk</span></td>
+                                    <td>91%</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Jun 08, 2026</td>
+                                    <td>126 mg/dL</td>
+                                    <td>27.6</td>
+                                    <td>35</td>
+                                    <td><span class="pill pill-success">Low Risk</span></td>
+                                    <td>75%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ABOUT TAB ===== -->
+            <section class="tab-panel" id="tab-about">
+                <div class="about-grid">
+                    <div class="card about-intro">
+                        <div class="about-logo-big"><i class="ri-heart-pulse-fill"></i></div>
+                        <h3>DiaPredict AI</h3>
+                        <p>An intelligent, AI-powered health dashboard designed to assess the risk of diabetes using key medical parameters. Built for healthcare professionals and individuals seeking insight into their metabolic health.</p>
+                        <div class="about-tags">
+                            <span class="pill pill-blue">Machine Learning</span>
+                            <span class="pill pill-violet">Python / Flask</span>
+                            <span class="pill pill-teal">Health Analytics</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="ri-list-check-2"></i> Feature Set</h3></div>
+                        <ul class="feature-list">
+                            <li><i class="ri-checkbox-circle-fill" style="color:var(--teal)"></i> 8-parameter diabetes risk model</li>
+                            <li><i class="ri-checkbox-circle-fill" style="color:var(--teal)"></i> Animated health gauge & confidence bar</li>
+                            <li><i class="ri-checkbox-circle-fill" style="color:var(--teal)"></i> Light & dark theme support</li>
+                            <li><i class="ri-checkbox-circle-fill" style="color:var(--teal)"></i> Analysis history log</li>
+                            <li><i class="ri-checkbox-circle-fill" style="color:var(--teal)"></i> Normal range reference panel</li>
+                            <li><i class="ri-checkbox-circle-fill" style="color:var(--teal)"></i> Live ML model integration</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="ri-alert-line"></i> Disclaimer</h3></div>
+                        <p class="disclaimer-text">This tool is for informational purposes only and does not constitute medical advice. Always consult a qualified healthcare professional for diagnosis and treatment of any medical condition. Predictions are generated by an AI model and may not be 100% accurate.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===== AI CHAT WIDGET ===== -->
+    <div class="chat-fab" id="chat-fab" title="Ask DiaPredict Assistant">
+        <i class="ri-robot-2-line" id="chat-fab-icon"></i>
+        <span class="chat-fab-dot" id="chat-fab-dot"></span>
+    </div>
+
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar"><i class="ri-robot-2-fill"></i></div>
+                <div>
+                    <div class="chat-title">DiaPredict Assistant</div>
+                    <div class="chat-status"><span class="status-dot"></span> Online</div>
+                </div>
+            </div>
+            <button class="chat-close-btn" id="chat-close-btn"><i class="ri-close-line"></i></button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg assistant">
+                <div class="chat-bubble">
+                    <p>Hello! I'm your <strong>DiaPredict Assistant</strong>. I can help you understand your prediction results, explain medical parameters, or answer any questions about diabetes. How can I help you today?</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <form class="chat-form" id="chat-form">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Ask me anything about diabetes..." autocomplete="off">
+                <button type="submit" class="chat-send-btn" id="chat-send-btn">
+                    <i class="ri-send-plane-fill"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
