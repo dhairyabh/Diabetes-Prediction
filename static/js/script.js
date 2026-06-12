@@ -59,7 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 1000);
 
     // ── Sidebar Toggle ──────────────────────────────────────────────
-    let sidebarOpen = window.innerWidth > 768;
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    let sidebarOpen = window.innerWidth > 900;
     syncSidebar();
 
     sidebarToggle.addEventListener('click', () => {
@@ -67,17 +68,28 @@ document.addEventListener('DOMContentLoaded', () => {
         syncSidebar();
     });
 
+    sidebarOverlay.addEventListener('click', () => {
+        sidebarOpen = false;
+        syncSidebar();
+    });
+
     function syncSidebar() {
-        if (window.innerWidth <= 768) {
+        const isMobile = window.innerWidth <= 900;
+        if (isMobile) {
             sidebar.classList.toggle('open', sidebarOpen);
+            sidebar.classList.remove('collapsed');
+            mainWrapper.classList.remove('expanded');
+            sidebarOverlay.classList.toggle('active', sidebarOpen);
         } else {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
             sidebar.classList.toggle('collapsed', !sidebarOpen);
             mainWrapper.classList.toggle('expanded', !sidebarOpen);
         }
     }
 
     window.addEventListener('resize', () => {
-        sidebarOpen = window.innerWidth > 768;
+        sidebarOpen = window.innerWidth > 900;
         syncSidebar();
     });
 
@@ -88,19 +100,25 @@ document.addEventListener('DOMContentLoaded', () => {
         history:   { heading: 'History',     bread: 'Past Records' },
         about:     { heading: 'About',       bread: 'Information' },
     };
+    const mobileNavBtns = document.querySelectorAll('.mobile-nav-btn');
 
+    // Sidebar nav clicks
     navItems.forEach(item => {
         item.addEventListener('click', e => {
             e.preventDefault();
-            const tab = item.dataset.tab;
-            switchTab(tab);
-            // On mobile close sidebar after navigation
-            if (window.innerWidth <= 768) { sidebarOpen = false; syncSidebar(); }
+            switchTab(item.dataset.tab);
+            if (window.innerWidth <= 900) { sidebarOpen = false; syncSidebar(); }
         });
+    });
+
+    // Mobile bottom nav clicks
+    mobileNavBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     function switchTab(tab) {
         navItems.forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+        mobileNavBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         tabPanels.forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
         const meta = tabMeta[tab] || { heading: tab, bread: tab };
         pageHeading.textContent = meta.heading;
